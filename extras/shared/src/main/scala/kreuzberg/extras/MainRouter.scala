@@ -55,7 +55,16 @@ case class MainRouter(
 
     addHandlerAny(EventSource.Js.window("popstate")) {
       val url = BrowserRouting.getCurrentResource()
-      handlePath(false, url)
+      if (keepsPage(url)) {
+        // E.g. an anchor link: the browser scrolls, re-routing would only re-render the page
+        Router.currentUrl.set(url)
+      } else {
+        handlePath(false, url)
+      }
+    }
+
+    addHandler(RouteLink.navigations) { path =>
+      Router.goto(UrlResource(path))
     }
 
     BrowserRouting.setDocumentTitle(settings.titlePrefix + result.title)
@@ -89,6 +98,20 @@ case class MainRouter(
       val intermediate = state.result(settings)
       pushUrl(url, intermediate)
     }
+  }
+
+  /**
+   * Only the fragment changed, and the route shows the same page for it. Routes whose page depends on the fragment are
+   * routed again. Lazy routes are not, as that would load them again.
+   */
+  private def keepsPage(url: UrlResource): Boolean = routingStateModel.read() match {
+    case RoutingState.Loaded(shown, result, route) if shown.path == url.path && shown.query == url.query =>
+      route.target(url) match {
+        case Right(eager: RoutingResult) => eager == result
+        case Right(target)               => target.forward.isEmpty
+        case Left(_)                     => false
+      }
+    case _                                                                                               => false
   }
 
   private def pushUrl(url: UrlResource, routingTarget: RoutingTarget): Unit = {

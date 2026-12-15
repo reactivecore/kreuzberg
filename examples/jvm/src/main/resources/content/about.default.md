@@ -3,6 +3,10 @@
 Kreuzberg is a minimalistic web framework for Scala 3 and Scala.js.
 This page is a Markdown file, rendered on the server in the language of the page.
 
+Jump to the [engines](#engines), or open the [form example](/form){data-route} without reloading the page.
+
+## Engines
+
 | Engine       | Rendering   |
 |--------------|-------------|
 | engine-naive | in browser  |

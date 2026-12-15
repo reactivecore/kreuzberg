@@ -27,6 +27,10 @@ trait MouseEvent extends Event with ModifierKeyEvent {
   def clientY: Double
 }
 
+trait CustomEvent extends Event {
+  def detail: Any
+}
+
 trait Element {}
 
 trait Node {

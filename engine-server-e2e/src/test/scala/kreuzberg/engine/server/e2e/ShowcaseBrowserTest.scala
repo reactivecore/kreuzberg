@@ -1,7 +1,7 @@
 package kreuzberg.engine.server.e2e
 
 import com.microsoft.playwright.Page
-import com.microsoft.playwright.options.WaitForSelectorState
+import com.microsoft.playwright.options.{KeyboardModifier, WaitForSelectorState}
 import kreuzberg.engine.server.TestServer
 import kreuzberg.engine.server.e2e.PlaywrightFixture.Target
 import kreuzberg.examples.showcase.{
@@ -116,6 +116,68 @@ abstract class ShowcaseBrowserTest(engineName: String) extends TestBase with Pla
     page.textContent("table") should include("auf dem Server")
   }
 
+  it should "follow data-route links of localized content through the router" in withPage { page =>
+    page.navigate(s"${baseUrl}/about")
+    page.waitForSelector("h1:has-text('About Kreuzberg')")
+    markPage(page)
+    page.click("a[data-route]:has-text('form example')")
+    page.waitForURL(s"${baseUrl}/form")
+    page.waitForSelector("input[name=name]")
+    page.waitForFunction("document.title === 'Example - Form'")
+    isSamePage(page) shouldBe true
+    page.goBack()
+    page.waitForSelector("h1:has-text('About Kreuzberg')")
+    isSamePage(page) shouldBe true
+  }
+
+  it should "scroll to the fragment of data-route links" in withPage { page =>
+    // Small, so that the heading is below the fold
+    page.setViewportSize(800, 200)
+    page.navigate(s"${baseUrl}/form")
+    page.waitForSelector("input[name=name]")
+    markPage(page)
+    page.evaluate(
+      """() => {
+        const link = document.createElement("a");
+        link.href = "/about#engines";
+        link.setAttribute("data-route", "");
+        link.textContent = "engines";
+        document.querySelector("[data-id]").prepend(link);
+      }"""
+    )
+    page.click("a[href='/about#engines']")
+    page.waitForURL(s"${baseUrl}/about#engines")
+    page.waitForFunction("Math.abs(document.querySelector('h2#engines')?.getBoundingClientRect().top ?? 999) < 5")
+    isSamePage(page) shouldBe true
+  }
+
+  it should "open data-route links with modifier keys natively" in withPage { page =>
+    page.navigate(s"${baseUrl}/about")
+    page.waitForSelector("h1:has-text('About Kreuzberg')")
+    val popup = page.context().waitForPage { () =>
+      page.click(
+        "a[data-route]:has-text('form example')",
+        Page.ClickOptions().setModifiers(java.util.List.of(KeyboardModifier.CONTROLORMETA))
+      )
+    }
+    popup.waitForURL(s"${baseUrl}/form")
+    popup.close()
+    page.url() shouldBe s"${baseUrl}/about"
+  }
+
+  it should "scroll to anchors of localized content without re-rendering" in withPage { page =>
+    page.navigate(s"${baseUrl}/about")
+    page.waitForSelector("h1:has-text('About Kreuzberg')")
+    markPage(page)
+    page.evaluate("window.krzHeading = document.querySelector('h2#engines')")
+    page.click("a[href='#engines']")
+    page.waitForURL(s"${baseUrl}/about#engines")
+    // Give a re-render the chance to happen
+    page.waitForTimeout(500)
+    isSamePage(page) shouldBe true
+    page.evaluate("document.querySelector('h2#engines') === window.krzHeading") shouldBe java.lang.Boolean.TRUE
+  }
+
   it should "render Scala XML pages (multi-line patches)" in withPage { page =>
     page.navigate(s"${baseUrl}/")
     page.click("text=XML")
@@ -124,6 +186,11 @@ abstract class ShowcaseBrowserTest(engineName: String) extends TestBase with Pla
   }
 
   private val hidden = Page.WaitForSelectorOptions().setState(WaitForSelectorState.HIDDEN)
+
+  /** Marks the loaded document, to detect reloads with [[isSamePage]]. */
+  private def markPage(page: Page): Unit = page.evaluate("window.krzMarker = true")
+
+  private def isSamePage(page: Page): Boolean = page.evaluate("window.krzMarker === true") == java.lang.Boolean.TRUE
 }
 
 /** The showcase with server-side rendering. */

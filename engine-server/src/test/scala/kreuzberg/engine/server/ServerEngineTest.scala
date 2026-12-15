@@ -1,5 +1,6 @@
 package kreuzberg.engine.server
 
+import kreuzberg.RouteLink
 import kreuzberg.testcore.TestBase
 import org.scalatest.BeforeAndAfterAll
 
@@ -124,6 +125,34 @@ class ServerEngineTest extends TestBase with BeforeAndAfterAll {
     val html  = client.get("/").body
     val owner = """"w:(\d+):popstate"""".r.findFirstMatchIn(html).getOrElse(fail("No popstate listener")).group(1)
     client.event(listeners = Seq(s"w:${owner}:popstate"), location = Some("/form")).body should include("page-form")
+  }
+
+  it should "follow route links through the router" in withServer { client =>
+    val html     = client.get("/").body
+    val owner    = s""""w:(\\d+):${RouteLink.EventName}"""".r
+      .findFirstMatchIn(html)
+      .getOrElse(fail("No route link listener"))
+      .group(1)
+    val event    = io.circe.Json.obj(
+      "type"   -> io.circe.Json.fromString(RouteLink.EventName),
+      "detail" -> io.circe.Json.fromString("/counter")
+    )
+    val response = client.event(listeners = Seq(s"w:${owner}:${RouteLink.EventName}"), event = event)
+    response.body should include("page-counter")
+    response.body should include("""{"op":"history","title":"Counter","url":"/counter","push":true}""")
+  }
+
+  it should "not route again, if only the fragment changed" in withServer { client =>
+    val html  = client.get("/form").body
+    val owner = """"w:(\d+):popstate"""".r.findFirstMatchIn(html).getOrElse(fail("No popstate listener")).group(1)
+    val body  = client.event(listeners = Seq(s"w:${owner}:popstate"), location = Some("/form#name")).body
+    body should not include "page-form"
+  }
+
+  it should "route again, if the page depends on the fragment" in withServer { client =>
+    val html  = client.get("/tabs").body
+    val owner = """"w:(\d+):popstate"""".r.findFirstMatchIn(html).getOrElse(fail("No popstate listener")).group(1)
+    client.event(listeners = Seq(s"w:${owner}:popstate"), location = Some("/tabs#b")).body should include("Tab b")
   }
 
   it should "ask the browser to reload, if the session expired" in withServer { client =>
