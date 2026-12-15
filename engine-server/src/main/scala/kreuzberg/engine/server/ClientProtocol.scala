@@ -120,7 +120,7 @@ private[server] object ClientProtocol {
    * @param inputs
    *   current `value`/`checked` of all form inputs, by component id
    * @param location
-   *   path and query of the browser
+   *   path, query and fragment of the browser
    * @param received
    *   number of the last operation the client received
    */

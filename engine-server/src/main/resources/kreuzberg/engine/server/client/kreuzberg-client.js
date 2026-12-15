@@ -91,7 +91,40 @@
     for (const field of ["key", "code", "button", "clientX", "clientY", "altKey", "ctrlKey", "shiftKey", "metaKey"]) {
       if (e[field] !== undefined) data[field] = e[field];
     }
+    // Custom events, e.g. route links; mouse events have a numeric detail (the click count)
+    if (typeof e.detail === "string") data.detail = e.detail;
     return data;
+  }
+
+  // ---- Route links ----------------------------------------------------------------------------
+
+  /**
+   * A plain click on a link with `data-route` dispatches a `krz-route` event with its path. If a
+   * listener prevents its default (the router), the browser does not follow the link. Same as
+   * RouteLinkDispatcher of the browser engine, see RouteLink.scala.
+   */
+  function onRouteLinkClick(e) {
+    // Stale: a page load gets a fresh page (fire() would reload the current one)
+    if (stale) return;
+    // Bubbling: listeners of components may prevent the default first
+    if (e.defaultPrevented || e.button !== 0 || e.altKey || e.ctrlKey || e.shiftKey || e.metaKey) return;
+    if (!(e.target instanceof Element)) return;
+    const link = e.target.closest("a[data-route]");
+    if (!link || !root.contains(link)) return;
+    const path = routePath(link);
+    if (path === null) return;
+    const routeEvent = new CustomEvent("krz-route", { bubbles: true, cancelable: true, detail: path });
+    if (!link.dispatchEvent(routeEvent)) e.preventDefault();
+  }
+
+  /** Path of a link, if it is followed by the router. */
+  function routePath(link) {
+    if ((link.target && link.target !== "_self") || link.hasAttribute("download")) return null;
+    const url = new URL(link.href);
+    if (url.origin !== location.origin) return null;
+    // Only the anchor changes: the browser scrolls to it
+    if (url.hash && url.pathname === location.pathname && url.search === location.search) return null;
+    return url.pathname + url.search + url.hash;
   }
 
   // ---- Events to the server -------------------------------------------------------------------
@@ -103,7 +136,7 @@
     // Captured now: the state at the time of the event
     request.inputs = inputs();
     request.received = lastSeq;
-    if (withLocation) request.location = location.pathname + location.search;
+    if (withLocation) request.location = location.pathname + location.search + location.hash;
     queue = queue.then(() => post(request)).catch((error) => console.warn("Kreuzberg: event failed", error));
     return queue;
   }
@@ -220,6 +253,8 @@
         case "history":
           history[op.push ? "pushState" : "replaceState"]({}, op.title, op.url);
           document.title = op.title;
+          // Unlike following a link, pushState doesn't scroll
+          if (op.push) scrollToFragment();
           break;
         case "title":
           document.title = op.title;
@@ -257,6 +292,34 @@
       restoringFocus = false;
     }
     if (replacement) restoreFocus(focus);
+  }
+
+  /**
+   * Scroll to the element of the location's fragment, also when it appears later (e.g. lazy routes).
+   * Same as BrowserRouting.scrollToFragment of the browser engine.
+   */
+  function scrollToFragment() {
+    const hash = location.hash;
+    if (!hash) return;
+    let id = hash.slice(1);
+    try {
+      id = decodeURIComponent(id);
+    } catch (_) {
+      // Not encoded
+    }
+    /** True when done: scrolled, or the location changed meanwhile. */
+    const tryScroll = () => {
+      if (location.hash !== hash) return true;
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView();
+      return !!el;
+    };
+    if (tryScroll()) return;
+    const observer = new MutationObserver(() => {
+      if (tryScroll()) observer.disconnect();
+    });
+    observer.observe(root, { childList: true, subtree: true });
+    setTimeout(() => observer.disconnect(), 5000);
   }
 
   function insert(id, position, html) {
@@ -308,6 +371,7 @@
 
   // ---- Start ----------------------------------------------------------------------------------
 
+  document.addEventListener("click", onRouteLinkClick);
   for (const op of JSON.parse(document.getElementById("krz-init").textContent)) apply(op);
   listen();
 })();

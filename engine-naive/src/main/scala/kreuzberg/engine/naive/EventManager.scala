@@ -138,6 +138,10 @@ private[kreuzberg] class EventManager(delegate: EventManagerDelegate) {
           case None              =>
             val handler: Event => Unit = { in =>
               try {
+                // Here, not in the shared listener: that stays registered, even without bindings
+                if (j.jsEvent.preventDefault) {
+                  in.preventDefault()
+                }
                 sink(in)
               } catch {
                 case NonFatal(e) =>
@@ -154,7 +158,7 @@ private[kreuzberg] class EventManager(delegate: EventManagerDelegate) {
               // TODO: Window event deregistration, KRZ-124
               bindJsEvent(
                 org.scalajs.dom.window,
-                j.jsEvent.copy(capture = false),
+                j.jsEvent.copy(capture = false, preventDefault = false),
                 event => onWindowEvent(j.jsEvent.name, event)
               )
               _registeredWindowEvents.add(j.jsEvent.name)

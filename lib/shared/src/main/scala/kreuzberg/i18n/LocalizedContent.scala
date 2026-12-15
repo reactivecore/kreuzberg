@@ -14,6 +14,10 @@ import scala.util.{Failure, Success, Try}
  *
  * The content comes from the application's resources; it is trusted and embedded as raw HTML.
  *
+ * Links are plain HTML links and load the target page. Internal links marked with `data-route`, e.g. in Markdown
+ * `[Laterna](/laterna){data-route}`, go through the router instead, without reloading the page (see [[RouteLink]]).
+ * Anchors within the page (e.g. `[Setup](#setup)`, using heading ids) scroll without routing.
+ *
  * With a server-side engine, the content is rendered directly. In the browser, it is fetched from the MiniServer, and
  * the component stays empty until it arrives.
  */

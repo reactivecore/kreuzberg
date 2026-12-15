@@ -67,6 +67,7 @@ class Binder(rootElement: Element, main: Component)(using serviceRepo: ServiceRe
   override val context: KreuzbergContext = KreuzbergContext.Compound(modelValueProvider, serviceRepo, changer)
 
   def run(): Unit = {
+    RouteLinkDispatcher.install(rootElement)
     redraw()
   }
 

@@ -39,7 +39,8 @@ object TestApp extends SimpleComponentBase {
       UpperPage.route,
       AsyncPage.route,
       lazyRoute,
-      failingRoute
+      failingRoute,
+      tabRoute
     ),
     settings = RouterSettings(titlePrefix = "Test - ")
   )
@@ -78,6 +79,17 @@ object TestApp extends SimpleComponentBase {
     eagerTitle = _ => "Failing...",
     fn = _ => Future.failed(new IllegalStateException("Loading failed"))
   )
+
+  /** Shows the tab of the fragment. */
+  val tabRoute: Route = new Route {
+    override def handles(url: UrlResource): Boolean = url.path == UrlPath.decode("/tabs")
+
+    override def target(url: UrlResource): Result[RoutingTarget] = Right(RoutingResult("Tabs", TabPage(url.fragment)))
+  }
+
+  case class TabPage(tab: String) extends SimpleComponentBase {
+    override def assemble(using sc: SimpleContext): Html = div(idAttr := "page-tabs", s"Tab ${tab}")
+  }
 
   case class LazyPage(key: String) extends SimpleComponentBase {
     override def assemble(using sc: SimpleContext): Html = div(idAttr := "page-lazy", s"Loaded ${key}")

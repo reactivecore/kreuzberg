@@ -1,11 +1,12 @@
 package kreuzberg.engine.server
 
 import io.circe.JsonObject
-import org.scalajs.dom.{Event, KeyboardEvent, MouseEvent}
+import org.scalajs.dom.{CustomEvent, Event, KeyboardEvent, MouseEvent}
 
 /**
  * Server-side stand-ins for DOM events, built from the fields the client sends. Keyboard and mouse events can be
- * matched as [[KeyboardEvent]] / [[MouseEvent]]. `preventDefault` is decided by the client, using the listener flags.
+ * matched as [[KeyboardEvent]] / [[MouseEvent]] / [[CustomEvent]]. `preventDefault` is decided by the client, using the
+ * listener flags.
  */
 private[server] object MockEvent {
 
@@ -13,12 +14,18 @@ private[server] object MockEvent {
     val fields = Fields(data)
     if (data.contains("key")) new MockKeyboardEvent(fields)
     else if (data.contains("button")) new MockMouseEvent(fields)
+    else if (data("detail").exists(_.isString)) new MockCustomEvent(fields)
     else new MockEvent(fields)
   }
 
   private class MockEvent(fields: Fields) extends Event {
     override def `type`: String         = fields.string("type")
     override def preventDefault(): Unit = ()
+  }
+
+  /** Custom events with a string `detail`, e.g. [[kreuzberg.RouteLink]]. */
+  private class MockCustomEvent(fields: Fields) extends MockEvent(fields) with CustomEvent {
+    override def detail: Any = fields.string("detail")
   }
 
   private class MockKeyboardEvent(fields: Fields) extends MockEvent(fields) with KeyboardEvent with Modifiers(fields) {
