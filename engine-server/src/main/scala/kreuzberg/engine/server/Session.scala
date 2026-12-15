@@ -242,9 +242,7 @@ private[server] class Session(
    * settling (e.g. the router before showing the page), the subscriptions are incomplete.
    */
   private def collectGarbage(): Unit = {
-    // The engine itself reads them, see isRouterLoading and statusCode
-    val retained = tree.allSubscriptions.map(_._1).toSet + Router.loading.id + Router.statusCode.id
-    modelValues = modelValues.copy(modelValues = modelValues.modelValues.view.filterKeys(retained.contains).toMap)
+    modelValues = modelValues.collectGarbage(tree.allSubscriptions.map(_._1).toSet)
   }
 
   /** Process the pending queue once and update the tree. */

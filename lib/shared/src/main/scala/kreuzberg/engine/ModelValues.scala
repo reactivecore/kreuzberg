@@ -2,16 +2,28 @@ package kreuzberg.engine
 
 import kreuzberg.*
 
-/** Simple holder for model values. */
+/**
+ * Simple holder for model values.
+ *
+ * @param retained
+ *   ids of retained models with a value, see [[Model.createRetained]]
+ */
 private[kreuzberg] case class ModelValues(
-    modelValues: Map[Identifier, Any] = Map.empty
+    modelValues: Map[Identifier, Any] = Map.empty,
+    retained: Set[Identifier] = Set.empty
 ) {
   self =>
 
-  def withModelValue[M](id: Identifier, value: M): ModelValues = {
+  def withModelValue[M](model: Model[M], value: M): ModelValues = {
     copy(
-      modelValues = modelValues + (id -> value)
+      modelValues = modelValues + (model.id -> value),
+      retained = if (model.retained) retained + model.id else retained
     )
+  }
+
+  /** Drop the values of models, which are neither subscribed nor retained. */
+  def collectGarbage(subscribed: Set[Identifier]): ModelValues = {
+    copy(modelValues = modelValues.view.filterKeys(id => subscribed.contains(id) || retained.contains(id)).toMap)
   }
 
   /** Returns the value of a model. */

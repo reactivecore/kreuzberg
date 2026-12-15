@@ -121,6 +121,15 @@ class ServerEngineTest extends TestBase with BeforeAndAfterAll {
     response.body should include("""{"op":"title","title":"Test - Counter"}""")
   }
 
+  it should "reload the current page" in withServer { client =>
+    val html     = client.get("/").body
+    val linkId   = """<a href="/counter" data-id="(\d+)"""".r.findFirstMatchIn(html).get.group(1)
+    val counter  = client.event(listeners = Seq(s"e:${linkId}:click")).body
+    val reloadId = TestServer.dataId(counter.replace("\\\"", "\""), "counter-reload")
+    val response = client.event(listeners = Seq(s"e:${reloadId}:click"))
+    response.body should not include "page-home"
+  }
+
   it should "use the location of the browser" in withServer { client =>
     val html  = client.get("/").body
     val owner = """"w:(\d+):popstate"""".r.findFirstMatchIn(html).getOrElse(fail("No popstate listener")).group(1)

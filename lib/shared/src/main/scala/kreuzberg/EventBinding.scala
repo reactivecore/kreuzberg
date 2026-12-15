@@ -29,9 +29,9 @@ sealed trait EventSource[+E] {
     EventSource.Transformer(this, e => List(f(e)))
   }
 
-  /** Filters the value */
+  /** Keeps only values, for which `f` is true. */
   def filter(f: E => Boolean): EventSource[E] = {
-    EventSource.Transformer(this, e => if (f(e)) Nil else List(e))
+    EventSource.Transformer(this, e => if (f(e)) List(e) else Nil)
   }
 
   /** Collect values. */
@@ -64,7 +64,7 @@ object EventSource {
 
   object Js {
     def window(name: String, capture: Boolean = false): Js = Js(
-      JsEvent(None, name, capture)
+      JsEvent(None, name, capture = capture)
     )
   }
 

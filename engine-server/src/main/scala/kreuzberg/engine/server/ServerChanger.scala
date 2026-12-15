@@ -59,7 +59,7 @@ private[server] class ServerChanger(session: Session) extends Changer {
       val value   = state.value(change.model)
       val updated = change.fn(value)
       if (value != updated) {
-        state = state.withModelValue(change.model.id, updated)
+        state = state.withModelValue(change.model, updated)
         changed += change.model.id
       }
     }

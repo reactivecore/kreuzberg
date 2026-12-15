@@ -114,9 +114,7 @@ class Binder(rootElement: Element, main: Component)(using serviceRepo: ServiceRe
 
     val referencedModels = _tree.allSubscriptions.map(_._1).toSet
 
-    val stateUpdated = _modelValues.copy(
-      modelValues = _modelValues.modelValues.view.filterKeys(referencedModels.contains).toMap
-    )
+    val stateUpdated = _modelValues.collectGarbage(referencedModels)
 
     eventManager.garbageCollect(referencedComponents)
 

@@ -304,7 +304,7 @@ private[kreuzberg] class EventManager(delegate: EventManagerDelegate) {
       Logger.debug(
         s"Updating ${change.model.id} from ${value} to ${updated}"
       )
-      _currentState = _currentState.withModelValue(change.model.id, updated)
+      _currentState = _currentState.withModelValue(change.model, updated)
       _changedModel.add(change.model.id)
     }
   }

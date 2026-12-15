@@ -38,8 +38,11 @@ object Subscribeable {
  * A Model is something which holds a value and can be subscribed to. In contrast to channels, models carry a current
  * value and are subscribed by components. They are allowed to be singletons. They are identified using their ID. There
  * is only one model of the same id allowed within an Engine.
+ *
+ * Engines drop the values of models which are no longer subscribed. Values of retained models are kept (see
+ * [[Model.createRetained]]).
  */
-final class Model[T] private (initialValue: => T) extends Subscribeable[T] with Identified {
+final class Model[T] private (initialValue: => T, val retained: Boolean) extends Subscribeable[T] with Identified {
   val id: Identifier = Identifier.next()
 
   override def hashCode(): Int = id.value
@@ -111,5 +114,11 @@ object Model {
   inline def constant[T](value: T): Constant[T] = Constant(value)
 
   /** Create a model. */
-  def create[T](initialValue: => T): Model[T] = Model(initialValue)
+  def create[T](initialValue: => T): Model[T] = new Model(initialValue, retained = false)
+
+  /**
+   * Create a model, whose value is kept, even if no component subscribes it. For singletons which are only read, e.g.
+   * the current URL of the router.
+   */
+  def createRetained[T](initialValue: => T): Model[T] = new Model(initialValue, retained = true)
 }
