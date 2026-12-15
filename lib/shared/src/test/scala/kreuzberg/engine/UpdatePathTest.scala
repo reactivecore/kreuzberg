@@ -24,7 +24,7 @@ class UpdatePathTest extends TestBase {
   ): T = {
     IdentifierFactory.withFresh {
       val model  = Model.create(initial)
-      val values = new AtomicReference(ModelValues().withModelValue(model.id, initial))
+      val values = new AtomicReference(ModelValues().withModelValue(model, initial))
       val ctx    = new KreuzbergContext.Compound(
         mvp = new ModelValueProvider {
           override def modelValue[M](m: Model[M]): M = values.get().value(m)
@@ -42,8 +42,8 @@ class UpdatePathTest extends TestBase {
   it should "skip re-render when mapped subscribed value is unchanged" in {
     withTree(m => NameView(m), Record("A", 0)) { (model, tree, setValues) =>
       // Capture before-state, then mutate counter only (name unchanged)
-      val before = ModelValues().withModelValue(model.id, Record("A", 0)).toModelValueProvider
-      setValues(ModelValues().withModelValue(model.id, Record("A", 42)))
+      val before = ModelValues().withModelValue(model, Record("A", 0)).toModelValueProvider
+      setValues(ModelValues().withModelValue(model, Record("A", 42)))
 
       val path = UpdatePath.build(tree, Set(model.id), before)
       path.changes shouldBe empty
@@ -62,9 +62,9 @@ class UpdatePathTest extends TestBase {
 
   it should "preserve the existing TreeNode when update returns Unchanged" in {
     withTree(m => OptOutView(m), Record("A", 0)) { (model, tree, setValues) =>
-      val before = ModelValues().withModelValue(model.id, Record("A", 0)).toModelValueProvider
+      val before = ModelValues().withModelValue(model, Record("A", 0)).toModelValueProvider
       // Change the mapped value so the value-equality skip does NOT fire — only Unchanged should save us.
-      setValues(ModelValues().withModelValue(model.id, Record("B", 0)))
+      setValues(ModelValues().withModelValue(model, Record("B", 0)))
 
       val path = UpdatePath.build(tree, Set(model.id), before)
       path.changes shouldBe empty
@@ -75,8 +75,8 @@ class UpdatePathTest extends TestBase {
 
   it should "re-render when mapped subscribed value changes" in {
     withTree(m => NameView(m), Record("A", 0)) { (model, tree, setValues) =>
-      val before = ModelValues().withModelValue(model.id, Record("A", 0)).toModelValueProvider
-      setValues(ModelValues().withModelValue(model.id, Record("B", 0)))
+      val before = ModelValues().withModelValue(model, Record("A", 0)).toModelValueProvider
+      setValues(ModelValues().withModelValue(model, Record("B", 0)))
 
       val path = UpdatePath.build(tree, Set(model.id), before)
       path.changes should have size 1

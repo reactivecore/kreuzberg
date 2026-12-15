@@ -96,11 +96,19 @@ object TestApp extends SimpleComponentBase {
 
     private val counter = Model.create(0)
     private val button  = TestButton("counter-inc", "+1")
+    private val reload  = TestButton("counter-reload", "Reload")
 
     override def assemble(using sc: SimpleContext): Html = {
       val value = subscribe(counter)
       add(button.onClicked.handleAny { counter.update(_ + 1) })
-      div(idAttr := "page-counter", h1("Counter"), span(idAttr := "counter-value", value.toString), button.wrap)
+      add(reload.onClicked.handleAny { Router.reload() })
+      div(
+        idAttr := "page-counter",
+        h1("Counter"),
+        span(idAttr := "counter-value", value.toString),
+        button.wrap,
+        reload.wrap
+      )
     }
   }
 
