@@ -25,6 +25,12 @@ class TranslationProviderTest extends TestBase {
     locale(cookies = Seq("lang" -> "unknown")) shouldBe "en"
   }
 
+  it should "resolve locale preferences, e.g. of a user" in {
+    provider.forLocales(Seq("de-CH")).translations.format("greeting", Seq("Welt")) shouldBe "Hallo Welt"
+    provider.forLocales(Seq("fr")).locale shouldBe "en"
+    provider.forLocales(Nil).locale shouldBe "en"
+  }
+
   it should "merge messages with the default catalog" in {
     val de = provider.forRequest(InitRequest(Nil, Seq("lang" -> "de")))
     de.available shouldBe Seq("en", "de")

@@ -13,7 +13,6 @@ import sttp.model.{Header, StatusCode}
 import sttp.tapir.*
 import sttp.tapir.server.interceptor.decodefailure.DefaultDecodeFailureHandler.OnDecodeFailure.*
 
-import scala.collection.concurrent.TrieMap
 import scala.concurrent.duration.*
 
 /**
@@ -62,9 +61,6 @@ class ServerEngine(
   private val clientUrl: String = deploymentConfig.hashedUrl(ServerEngine.ClientPath)
 
   private val translationProvider: Option[TranslationProvider] = config.translations.map(TranslationProvider.load(_))
-
-  /** Translations by locale, created once. */
-  private val translationsByLocale = TrieMap[String, Translations]()
 
   if (config.init.nonEmpty) {
     logger.warn("Init data is not supported by the ServerEngine and will be ignored")
@@ -150,11 +146,7 @@ class ServerEngine(
   private def resolveTranslations(headers: List[Header], cookies: List[Cookie]): Translations = {
     translationProvider.fold(Translations.empty) { provider =>
       val request = InitRequest(headers.map(h => h.name -> h.value), cookies.map(c => c.name -> c.value))
-      val page    = provider.forRequest(request)
-      translationsByLocale.getOrElseUpdate(
-        page.locale,
-        Translations.fromMap(page.locale, page.available, page.messages)
-      )
+      provider.forRequest(request).translations
     }
   }
 }

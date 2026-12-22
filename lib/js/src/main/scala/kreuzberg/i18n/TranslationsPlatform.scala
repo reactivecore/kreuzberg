@@ -1,5 +1,6 @@
 package kreuzberg.i18n
 
+import kreuzberg.SimpleThreadLocal
 import org.scalajs.dom
 
 import scala.scalajs.js
@@ -9,7 +10,13 @@ import scala.scalajs.js.URIUtils
 private[i18n] object TranslationsPlatform {
 
   /** One page has one locale, a switch reloads the page. */
-  lazy val current: Translations = load()
+  private lazy val page: Translations = load()
+
+  private val replaced = new SimpleThreadLocal[Option[Translations]](None)
+
+  def current: Translations = replaced.get().getOrElse(page)
+
+  def withCurrent[T](translations: Translations)(f: => T): T = replaced.withInstance(Some(translations))(f)
 
   def load(): Translations = {
     // typeof on a global is safe, even if it (or window) is not defined, e.g. in Node.js
@@ -24,7 +31,7 @@ private[i18n] object TranslationsPlatform {
   }
 
   def switchLocale(locale: String): Unit = {
-    val cookieName = Translations.current match {
+    val cookieName = page match {
       case t: JsTranslations => t.cookieName
       case _                 => Translations.DefaultCookieName
     }
