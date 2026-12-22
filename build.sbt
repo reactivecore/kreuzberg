@@ -55,7 +55,7 @@ val scalaJsJavaTimeVersion       = "2.5.0"
 val scalaXmlVersion              = "2.5.0"
 val circeVersion                 = "0.14.17"
 val tapirVersion                 = "1.14.5"
-val sttpVersion                  = "3.11.0"
+val sttpVersion                  = "3.11.1"
 val questVersion                 = "0.2.0"
 val flexmarkVersion              = "0.64.8"
 
@@ -196,7 +196,7 @@ lazy val miniserver = (project in file("miniserver"))
       "com.softwaremill.sttp.tapir"   %% "tapir-prometheus-metrics" % tapirVersion,
       "com.softwaremill.sttp.client3" %% "core"                     % sttpVersion % Test,
       "net.reactivecore"              %% "quest"                    % questVersion,
-      "org.webjars"                    % "jquery"                   % "3.8.0"     % Test, // For testing Webjar Loader
+      "org.webjars"                    % "jquery"                   % "4.1.0"     % Test, // For testing Webjar Loader
       "org.webjars.npm"                % "hash-wasm"                % "4.13.0"    % Test  // For testing NPM Webjar Loader
     ),
     publishSettings
