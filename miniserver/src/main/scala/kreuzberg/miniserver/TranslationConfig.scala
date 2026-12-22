@@ -30,6 +30,9 @@ case class PageTranslations(locale: String, available: Seq[String], cookieName: 
     "messages"  -> Json.fromFields(messages.toSeq.sortBy(_._1).map { case (k, v) => k -> Json.fromString(v) })
   )
 
+  /** As [[Translations]], e.g. for [[Translations.withCurrent]] on the server. */
+  val translations: Translations = Translations.fromMap(locale, available, messages)
+
   /** JavaScript for the index page, rendered once. */
   val scriptCode: String = {
     // JSON is valid JavaScript; escaping "</" prevents closing the script tag early
@@ -50,7 +53,15 @@ class TranslationProvider(config: TranslationConfig, catalogSet: CatalogSet) {
     val fromAcceptLanguage = request.headers.collect {
       case (name, value) if name.equalsIgnoreCase("Accept-Language") => TranslationProvider.parseAcceptLanguage(value)
     }.flatten
-    byLocale(catalogSet.resolve(fromCookie ++ fromAcceptLanguage))
+    forLocales(fromCookie ++ fromAcceptLanguage)
+  }
+
+  /**
+   * Resolves translations for locale preferences (most preferred first), falling back to the default locale. E.g. for a
+   * locale stored with a user.
+   */
+  def forLocales(preferences: Seq[String]): PageTranslations = {
+    byLocale(catalogSet.resolve(preferences))
   }
 }
 

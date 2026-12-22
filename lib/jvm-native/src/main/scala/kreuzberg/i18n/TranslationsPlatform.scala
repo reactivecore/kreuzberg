@@ -28,5 +28,13 @@ private[kreuzberg] object TranslationsPlatform {
 
   def current: Translations = backend.get().translations
 
+  def withCurrent[T](translations: Translations)(f: => T): T =
+    withBackend(FixedBackend(translations, backend.get()))(f)
+
   def switchLocale(locale: String): Unit = backend.get().switchLocale(locale)
+
+  /** Fixed translations; a locale switch goes to the enclosing backend. */
+  private case class FixedBackend(translations: Translations, outer: Backend) extends Backend {
+    override def switchLocale(locale: String): Unit = outer.switchLocale(locale)
+  }
 }

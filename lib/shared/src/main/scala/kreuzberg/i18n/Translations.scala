@@ -32,10 +32,16 @@ object Translations {
 
   /**
    * Translations of the current page. In the browser, they are delivered by the MiniServer upon page load. On the JVM,
-   * a server-side engine provides them per request (see `TranslationsPlatform.withBackend`); otherwise they are empty,
-   * so `tr` returns the key.
+   * a server-side engine provides them per request (see `TranslationsPlatform.withBackend`), or [[withCurrent]] sets
+   * them; otherwise they are empty, so `tr` returns the key.
    */
   def current: Translations = TranslationsPlatform.current
+
+  /**
+   * Runs `f` with `translations` as [[current]] on the current thread, e.g. for one request of a server, an email or a
+   * background job. Work that continues on another thread (e.g. `Future` callbacks) does not see them.
+   */
+  def withCurrent[T](translations: Translations)(f: => T): T = TranslationsPlatform.withCurrent(translations)(f)
 
   /** Switches the locale (by Cookie) and reloads the page. No-op outside the browser and server-side engines. */
   def switchLocale(locale: String): Unit = TranslationsPlatform.switchLocale(locale)
