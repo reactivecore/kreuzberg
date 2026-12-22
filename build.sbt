@@ -55,7 +55,7 @@ val scalaJsJavaTimeVersion       = "2.5.0"
 val scalaXmlVersion              = "2.5.0"
 val circeVersion                 = "0.14.17"
 val tapirVersion                 = "1.14.5"
-val sttpVersion                  = "3.11.0"
+val sttpVersion                  = "3.11.1"
 val questVersion                 = "0.2.0"
 val flexmarkVersion              = "0.64.8"
 
