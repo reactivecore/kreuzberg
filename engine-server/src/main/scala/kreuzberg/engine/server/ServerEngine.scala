@@ -60,7 +60,7 @@ class ServerEngine(
 
   private val clientUrl: String = deploymentConfig.hashedUrl(ServerEngine.ClientPath)
 
-  private val translationProvider: Option[TranslationProvider] = config.translations.map(TranslationProvider.load(_))
+  private val translationProvider: Option[TranslationProvider] = config.translations.map(_.provider)
 
   if (config.init.nonEmpty) {
     logger.warn("Init data is not supported by the ServerEngine and will be ignored")
