@@ -19,6 +19,11 @@ trait Translations {
     lookupOrMissing(key).fold(identity, MessageFormat.format(_, args))
   }
 
+  /** Like [[format]], but formats `fallback` for a missing key. */
+  final def formatOrElse(key: String, fallback: String, args: Seq[Any]): String = {
+    MessageFormat.format(lookup(key).getOrElse(fallback), args)
+  }
+
   /** Looks up the raw message; a missing key is logged and returned as `Left`. */
   final def lookupOrMissing(key: String): Either[String, String] = {
     lookup(key).toRight {
@@ -59,6 +64,9 @@ object Translations {
 
   /** Name of the global variable the MiniServer injects. */
   val GlobalName = "kreuzbergTranslations"
+
+  /** Prefix of the keys Kreuzberg itself looks up (e.g. `kreuzberg.validator.email`). */
+  val BuiltInKeyPrefix = "kreuzberg."
 
   /** Default name of the cookie storing the selected locale. */
   val DefaultCookieName = "lang"

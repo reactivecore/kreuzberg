@@ -8,7 +8,7 @@ trait ContentRenderer {
 
   /**
    * Renders a source to HTML. The source is trusted, it comes from the application's resources. Runs with the
-   * translations of the file's locale as [[Translations.current]] (see `ContentConfig.translations`).
+   * translations of the file's locale as [[Translations.current]].
    */
   def render(source: String): String
 }

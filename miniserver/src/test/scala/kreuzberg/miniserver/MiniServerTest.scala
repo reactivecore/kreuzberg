@@ -49,15 +49,14 @@ class MiniServerTest extends TestBase with ShutdownSupport {
       }
     }
 
-    val config = MiniServerConfig(
+    val translations = TranslationConfig(Seq("test_i18n/test.default.rctr", "test_i18n/test.de.rctr"))
+    val config       = MiniServerConfig(
       deployment,
       port = 0,
       host = "127.0.0.1",
       api = Some(helloApi),
-      translations = Some(
-        TranslationConfig(Seq("test_i18n/test.default.rctr", "test_i18n/test.de.rctr"))
-      ),
-      content = Some(ContentConfig(Seq("test_content/about")))
+      translations = Some(translations),
+      content = Some(ContentConfig(Seq("test_content/about"), translations = Some(translations)))
     )
 
     val miniServer               = new MiniServer(config, fastShutdown = true)

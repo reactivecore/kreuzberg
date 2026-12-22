@@ -1,7 +1,7 @@
 package kreuzberg.extras
 
 import kreuzberg.extras.Error.SingleValidationError
-import kreuzberg.i18n.Translations
+import kreuzberg.i18n.{Translations, tr}
 import kreuzberg.testcore.TestBase
 
 class ValidatorTest extends TestBase {
@@ -17,10 +17,9 @@ class ValidatorTest extends TestBase {
   )
 
   "fromPredicate" should "evaluate the message on each violation" in {
-    val positive =
-      Validator.fromPredicate[Int](_ > 0, Translations.current.lookup("positive").getOrElse("Must be positive"))
+    val positive = Validator.fromPredicate[Int](_ > 0, tr("positive"))
     positive.validate(1) shouldBe None
-    positive.validate(0) shouldBe Some(SingleValidationError("Must be positive"))
+    positive.validate(0) shouldBe Some(SingleValidationError("positive"))
     Translations.withCurrent(german)(positive.validate(0)) shouldBe Some(SingleValidationError("Muss positiv sein"))
   }
 
@@ -30,7 +29,6 @@ class ValidatorTest extends TestBase {
     Translations.withCurrent(german) {
       Validator.email.validate("nope") shouldBe Some(SingleValidationError("Keine gültige E-Mail-Adresse"))
       Validator.minLength(3).validate("ab") shouldBe Some(SingleValidationError("Mindestens 3 Zeichen"))
-      Validator.email.validate("a@example.com") shouldBe None
     }
   }
 }

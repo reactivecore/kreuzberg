@@ -72,7 +72,12 @@ val showcaseTranslations = TranslationConfig(
 )
 
 /** Markdown pages per locale, see [[kreuzberg.examples.showcase.pages.AboutPage]]. */
-val showcaseContent = ContentConfig(documents = Seq("content/about"), renderer = MarkdownRenderer())
+val showcaseContent =
+  ContentConfig(
+    documents = Seq("content/about"),
+    renderer = MarkdownRenderer(),
+    translations = Some(showcaseTranslations)
+  )
 
 @experimental
 class ServerMainLoom(deploymentConfig: DeploymentConfig = defaultDeploymentConfig) {

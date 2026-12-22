@@ -14,7 +14,14 @@ case class MiniServerConfig(
     init: Option[InitRequest => String] = None,
     translations: Option[TranslationConfig] = None,
     content: Option[ContentConfig] = None
-)
+) {
+
+  /** Warning for content without the translations the pages have. */
+  def contentTranslationWarning: Option[String] =
+    Option.when(translations.nonEmpty && content.exists(_.translations.isEmpty))(
+      "Translations are configured, but ContentConfig.translations is not: content is rendered without translations."
+    )
+}
 
 case class InitRequest(
     headers: Seq[(String, String)],

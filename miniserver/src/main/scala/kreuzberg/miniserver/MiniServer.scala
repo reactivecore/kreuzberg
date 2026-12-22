@@ -153,6 +153,7 @@ class MiniServer(
         "Otherwise <html lang> becomes invalid (e.g. lang=\"de en\")."
     )
   }
+  config.contentTranslationWarning.foreach(logger.warn)
 
   /** Generate the Index HTML Page. */
   def makeIndexHtml(headers: List[Header], cookies: List[Cookie]): String = {

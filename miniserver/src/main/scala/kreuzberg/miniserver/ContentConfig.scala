@@ -19,7 +19,8 @@ import java.util.concurrent.ConcurrentHashMap
  *   renders the files, e.g. `MarkdownRenderer` from `kreuzberg-markdown`; it also decides on the file extension
  * @param translations
  *   the renderer runs with the translations of the file's locale as [[Translations.current]] (the default locale for
- *   the default file); without, with [[Translations.empty]]
+ *   the default file); `None`: [[Translations.empty]]. Usually the instance of `MiniServerConfig.translations`, which
+ *   shares its catalogs.
  */
 case class ContentConfig(
     documents: Seq[String],
@@ -59,7 +60,7 @@ class ContentProvider private (config: ContentConfig, classLoader: ClassLoader, 
     Option(
       rendered.computeIfAbsent(
         path,
-        p => Resources.readUtf8(classLoader, p).map(ContentProvider.render(config, _, Seq(locale))).orNull
+        p => Resources.readUtf8(classLoader, p).map(ContentProvider.render(config, _, locale)).orNull
       )
     )
   }
@@ -74,7 +75,7 @@ object ContentProvider {
       val source = Resources.readUtf8(classLoader, path).getOrElse {
         throw new IllegalArgumentException(s"Content resource not found: ${path}")
       }
-      name -> render(config, source, Nil)
+      name -> render(config, source, Translations.DefaultLocale)
     }.toMap
     new ContentProvider(config, classLoader, defaults)
   }
@@ -93,9 +94,9 @@ object ContentProvider {
       }
   }
 
-  /** Renders a source with the translations of the locale preferences as current. */
-  private def render(config: ContentConfig, source: String, locales: Seq[String]): String = {
-    val translations = config.translations.fold(Translations.empty)(_.provider.forLocales(locales).translations)
+  /** Renders a source with the translations of `locale` as current. */
+  private def render(config: ContentConfig, source: String, locale: String): String = {
+    val translations = config.translations.fold(Translations.empty)(_.provider.forLocales(Seq(locale)).translations)
     Translations.withCurrent(translations)(config.renderer.render(source))
   }
 

@@ -72,6 +72,7 @@ class ServerEngine(
         "Remove lang from htmlRootAttributes, the language is set per request."
     )
   }
+  config.contentTranslationWarning.foreach(logger.warn)
 
   /** The MiniServer, serving pages, events, assets and the API. */
   lazy val miniServer: MiniServer = {

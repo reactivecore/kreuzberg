@@ -33,6 +33,11 @@ class TranslationCheckTest extends TestBase {
     report.failed(strict = false) shouldBe true
   }
 
+  it should "not report Kreuzberg's built-in keys as unreferenced" in {
+    val withBuiltIn = default.copy(entries = default.entries + ("kreuzberg.validator.email" -> "E"))
+    TranslationCheck.check(Seq(call("a"), call("b", 1), call("c")), Seq(withBuiltIn)).infos shouldBe Nil
+  }
+
   it should "consider the fallback chain for untranslated keys" in {
     val deFull = Catalog("de", Map("a" -> "A-de", "b" -> "B-de %1", "c" -> "C-de"), "app.de.rctr")
     val deCh   = Catalog("de-CH", Map("a" -> "A-ch"), "app.de-ch.rctr")
