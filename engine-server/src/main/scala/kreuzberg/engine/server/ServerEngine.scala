@@ -60,7 +60,7 @@ class ServerEngine(
 
   private val clientUrl: String = deploymentConfig.hashedUrl(ServerEngine.ClientPath)
 
-  private val translationProvider: Option[TranslationProvider] = config.translations.map(TranslationProvider.load(_))
+  private val translationProvider: Option[TranslationProvider] = config.translations.map(_.provider)
 
   if (config.init.nonEmpty) {
     logger.warn("Init data is not supported by the ServerEngine and will be ignored")
@@ -72,6 +72,7 @@ class ServerEngine(
         "Remove lang from htmlRootAttributes, the language is set per request."
     )
   }
+  config.contentTranslationWarning.foreach(logger.warn)
 
   /** The MiniServer, serving pages, events, assets and the API. */
   lazy val miniServer: MiniServer = {

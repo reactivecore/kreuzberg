@@ -144,7 +144,7 @@ class MiniServer(
   }
 
   /** Translations (loaded once at construction, fails fast on invalid catalogs). */
-  private val translationProvider: Option[TranslationProvider] = config.translations.map(TranslationProvider.load(_))
+  private val translationProvider: Option[TranslationProvider] = config.translations.map(_.provider)
 
   if (translationProvider.nonEmpty && Index.hasLangAttribute(config.deployment.htmlRootAttributes)) {
     logger.error(
@@ -153,6 +153,7 @@ class MiniServer(
         "Otherwise <html lang> becomes invalid (e.g. lang=\"de en\")."
     )
   }
+  config.contentTranslationWarning.foreach(logger.warn)
 
   /** Generate the Index HTML Page. */
   def makeIndexHtml(headers: List[Header], cookies: List[Cookie]): String = {

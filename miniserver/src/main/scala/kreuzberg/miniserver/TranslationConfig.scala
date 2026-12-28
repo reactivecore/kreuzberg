@@ -17,7 +17,11 @@ case class TranslationConfig(
     resources: Seq[String],
     defaultLocale: String = "en",
     cookieName: String = Translations.DefaultCookieName
-)
+) {
+
+  /** The provider of this configuration, loaded on first use and shared by all users of the configuration. */
+  lazy val provider: TranslationProvider = TranslationProvider.load(this)
+}
 
 /** Translations of one locale, as delivered with the index page. Created once per locale. */
 case class PageTranslations(locale: String, available: Seq[String], cookieName: String, messages: Map[String, String]) {

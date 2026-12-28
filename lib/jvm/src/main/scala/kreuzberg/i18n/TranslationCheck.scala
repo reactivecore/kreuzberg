@@ -101,7 +101,7 @@ object TranslationCheck {
     } yield s"${catalog.source}: Placeholders of ${key} differ from default catalog"
 
     val usedKeys = calls.map(_.key).toSet
-    val unused   = default.keySet.diff(usedKeys).toSeq.sorted
+    val unused   = default.keySet.diff(usedKeys).filterNot(_.startsWith(Translations.BuiltInKeyPrefix)).toSeq.sorted
     val infos    = Option.when(unused.nonEmpty)(
       s"${unused.size} keys not referenced by tr(...) or trHtml(...): ${abbreviate(unused)}"
     )
